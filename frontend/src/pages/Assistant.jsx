@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import ReactMarkdown from 'react-markdown';
 import { toast } from 'react-toastify';
 import {
   Plus,
@@ -425,16 +426,52 @@ const Assistant = () => {
                       className={
                         isUser
                           ? 'bg-blue-950 text-white rounded-2xl rounded-br-xs px-4 py-2.5 max-w-[78%] shadow-xs'
-                          : 'bg-sky-50/80 text-blue-950 border border-sky-100 rounded-2xl rounded-bl-xs px-4 py-3 max-w-[85%]'
+                          : 'bg-white text-blue-950 border border-sky-200/80 rounded-2xl rounded-bl-xs px-5 py-4 max-w-[88%] shadow-xs'
                       }
                     >
-                      <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                        {msg.content}
-                      </div>
+                      {!isUser && (
+                        <div className="flex items-center gap-2 mb-2.5 pb-2 border-b border-sky-100">
+                          <div className="w-6 h-6 rounded-md bg-blue-950 text-sky-300 flex items-center justify-center shrink-0">
+                            <Sparkles size={13} />
+                          </div>
+                          <span className="text-xs font-semibold text-blue-950">DockMind AI</span>
+                        </div>
+                      )}
+
+                      {isUser ? (
+                        <div className="whitespace-pre-wrap text-sm leading-relaxed">
+                          {msg.content}
+                        </div>
+                      ) : (
+                        <div className="text-sm leading-relaxed text-slate-800 space-y-2">
+                          <ReactMarkdown
+                            components={{
+                              p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+                              strong: ({ children }) => (
+                                <strong className="font-semibold text-blue-950">{children}</strong>
+                              ),
+                              ul: ({ children }) => (
+                                <ul className="list-disc pl-5 space-y-1 my-2">{children}</ul>
+                              ),
+                              ol: ({ children }) => (
+                                <ol className="list-decimal pl-5 space-y-1 my-2">{children}</ol>
+                              ),
+                              li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+                              code: ({ children }) => (
+                                <code className="px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-blue-950 text-xs font-mono">
+                                  {children}
+                                </code>
+                              ),
+                            }}
+                          >
+                            {msg.content}
+                          </ReactMarkdown>
+                        </div>
+                      )}
 
                       {!isUser && (
                         <>
-                          <div className="flex flex-wrap items-center gap-2 mt-2.5 pt-2 border-t border-sky-200/70">
+                          <div className="flex flex-wrap items-center gap-2 mt-3 pt-2.5 border-t border-sky-100">
                             <button
                               type="button"
                               onClick={() => handleCopy(msg.content)}

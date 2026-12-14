@@ -47,22 +47,10 @@ export const useSpeechToText = () => {
       return;
     }
 
-    // Request microphone permission explicitly if navigator.mediaDevices is available
-    if (navigator.mediaDevices?.getUserMedia) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach((track) => track.stop());
-      } catch {
-        dispatch(setSttStatus('Error'));
-        dispatch(setSttError('Microphone permission was denied. Please allow mic access in your browser.'));
-        return;
-      }
-    }
-
     const recognition = new SpeechRecognition();
     recognition.lang = selectedLanguage || 'en-US';
     recognition.interimResults = true;
-    recognition.continuous = false;
+    recognition.continuous = true;
 
     recognition.onstart = () => {
       dispatch(setSttError(null));

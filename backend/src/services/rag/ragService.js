@@ -92,16 +92,23 @@ const answerQuestion = async ({ userId, question, documentIds = [], conversation
     limit: 6,
   });
 
-  const relevantChunks = retrievedChunks.filter(
+  const aboveFloor = retrievedChunks.filter(
     (chunk) => chunk.score === undefined || chunk.score >= MIN_SIMILARITY_SCORE
   );
 
-  if (relevantChunks.length === 0) {
+  if (aboveFloor.length === 0) {
     return {
       answer: 'The uploaded documents do not provide enough information to answer this question.',
       sources: [],
     };
   }
+
+  // Keep chunks closely aligned with the top match to avoid unrelated document noise
+  const topScore = aboveFloor[0]?.score;
+  const relevantChunks =
+    typeof topScore === 'number'
+      ? aboveFloor.filter((chunk) => chunk.score >= Math.max(MIN_SIMILARITY_SCORE, topScore - 0.08))
+      : aboveFloor;
 
   const answer = await generateGroundedAnswer({
     question,
