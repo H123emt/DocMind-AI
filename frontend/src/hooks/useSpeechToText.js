@@ -101,7 +101,13 @@ export const useSpeechToText = () => {
     };
 
     recognitionRef.current = recognition;
-    recognition.start();
+    try {
+      recognition.start();
+    } catch {
+      dispatch(setIsListening(false));
+      dispatch(setSttStatus('Error'));
+      dispatch(setSttError('Could not start speech recognition. Please try again.'));
+    }
   }, [dispatch, isListening, selectedLanguage, stopListening]);
 
   useEffect(() => {
