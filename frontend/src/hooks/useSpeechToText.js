@@ -33,7 +33,7 @@ export const useSpeechToText = () => {
     dispatch(setSttStatus('Idle'));
   }, [dispatch]);
 
-  const startListening = useCallback(async () => {
+  const startListening = useCallback(() => {
     const SpeechRecognition = getSpeechRecognition();
     if (!SpeechRecognition) {
       const msg = 'Speech-to-Text is not supported in this browser. Try Chrome or Edge.';
@@ -45,6 +45,14 @@ export const useSpeechToText = () => {
     if (isListening) {
       stopListening();
       return;
+    }
+
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.abort();
+      } catch {
+        // Ignore cleanup errors
+      }
     }
 
     const recognition = new SpeechRecognition();
