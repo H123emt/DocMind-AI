@@ -19,6 +19,24 @@ const safeUnlink = async (filePath) => {
   }
 };
 
+const verifyFileSignature = async (filePath, fileType) => {
+  if (fileType === 'txt') return true;
+  const handle = await fs.open(filePath, 'r');
+  try {
+    const buffer = Buffer.alloc(5);
+    const { bytesRead } = await handle.read(buffer, 0, 5, 0);
+    if (fileType === 'pdf') {
+      return bytesRead >= 5 && buffer.subarray(0, 5).toString('ascii') === '%PDF-';
+    }
+    if (fileType === 'docx') {
+      return bytesRead >= 4 && buffer[0] === 0x50 && buffer[1] === 0x4b && buffer[2] === 0x03 && buffer[3] === 0x04;
+    }
+    return false;
+  } finally {
+    await handle.close();
+  }
+};
+
 /**
  * POST /api/documents/upload
  */
@@ -34,6 +52,14 @@ const uploadDocument = async (req, res, next) => {
     if (!fileType) {
       await safeUnlink(req.file.path);
       const err = new Error('Unsupported file type. Only PDF, DOCX, and TXT files are allowed.');
+      err.statusCode = 400;
+      return next(err);
+    }
+
+    const isValidSignature = await verifyFileSignature(req.file.path, fileType);
+    if (!isValidSignature) {
+      await safeUnlink(req.file.path);
+      const err = new Error(`Invalid ${fileType.toUpperCase()} file signature.`);
       err.statusCode = 400;
       return next(err);
     }

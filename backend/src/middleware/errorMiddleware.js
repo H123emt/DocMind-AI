@@ -48,8 +48,11 @@ const errorHandler = (err, req, res, next) => {
     message = 'Invalid or expired authentication token.';
   }
 
-  if (process.env.NODE_ENV !== 'production' && statusCode >= 500) {
+  if (statusCode >= 500) {
     console.error('[ErrorHandler]', err);
+    if (process.env.NODE_ENV === 'production') {
+      message = 'Internal server error. Please try again later.';
+    }
   }
 
   res.status(statusCode).json({

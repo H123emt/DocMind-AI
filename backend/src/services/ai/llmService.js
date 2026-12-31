@@ -10,6 +10,9 @@ STRICT GROUNDING & SAFETY RULES:
 5. Format your answer cleanly using Markdown (bullet points or bold highlights where helpful) so it is concise, accurate, and easy to scan.
 6. Reference source document names naturally (e.g., "According to Hemanta_Sarangi_CV.pdf (Page 1)..."), and do NOT output raw bracketed tags like 【Source 1: ...】. Never invent a page number.`;
 
+const sanitizeContextText = (text) =>
+  String(text || '').replace(/<\/?document_context>/gi, '[document_context]');
+
 /**
  * Format retrieved chunks into an isolated context block for the LLM.
  */
@@ -17,7 +20,7 @@ const formatContextBlock = (chunks) => {
   return chunks
     .map((chunk, idx) => {
       const pageLabel = chunk.pageNumber ? `Page ${chunk.pageNumber}` : 'Page N/A';
-      return `[Source ${idx + 1}: ${chunk.originalName} | ${pageLabel}]\n${chunk.content}`;
+      return `[Source ${idx + 1}: ${chunk.originalName} | ${pageLabel}]\n${sanitizeContextText(chunk.content)}`;
     })
     .join('\n\n---\n\n');
 };

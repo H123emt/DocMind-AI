@@ -10,6 +10,9 @@ const { notFound, errorHandler } = require('./middleware/errorMiddleware');
 
 const app = express();
 
+// Trust first proxy (Render/reverse proxy) for accurate rate-limit client IPs
+app.set('trust proxy', 1);
+
 // Security headers
 app.use(helmet());
 
@@ -40,6 +43,18 @@ const authLimiter = rateLimit({
   },
 });
 
+// Rate limiting for AI & document endpoints
+const aiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many requests. Please wait a few minutes before trying again.',
+  },
+});
+
 // Health check
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -51,8 +66,8 @@ app.get('/api/health', (req, res) => {
 
 // API routes
 app.use('/api/auth', authLimiter, authRoutes);
-app.use('/api/documents', documentRoutes);
-app.use('/api/chat', chatRoutes);
+app.use('/api/documents', aiLimiter, documentRoutes);
+app.use('/api/chat', aiLimiter, chatRoutes);
 
 // 404 & centralized error handling
 app.use(notFound);
